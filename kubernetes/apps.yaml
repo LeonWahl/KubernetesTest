@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: raumvolumen
+  namespace: demo-apps
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: raumvolumen
+  template:
+    metadata:
+      labels:
+        app: raumvolumen
+    spec:
+      containers:
+        - name: raumvolumen
+          image: raumvolumen:1.0
+          magePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: raumvolumen
+  namespace: demo-apps
+spec:
+  selector:
+    app: raumvolumen
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tischberechnung
+  namespace: demo-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tischberechnung
+  template:
+    metadata:
+      labels:
+        app: tischberechnung
+    spec:
+      containers:
+        - name: tischberechnung
+          image: tischberechnung:1.0
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tischberechnung
+  namespace: demo-apps
+spec:
+  selector:
+    app: tischberechnung
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
